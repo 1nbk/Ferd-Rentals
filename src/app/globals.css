@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/* All colours live here. Change them in this one place. */
+@theme {
+  --color-page: #10233d;
+  --color-glass: #122c4e;
+  --color-field: #0a1c34;
+  --color-line: rgb(255 255 255 / 0.22);
+  --color-ink: #ffffff;
+  --color-soft: #dbe7f3;
+  --color-problem: #ffd3cc;
+  --color-button: rgb(255 255 255 / 0.94);
+  --color-on-button: #10233d;
+  --font-sans: var(--font-familjen), system-ui, sans-serif;
+  --glass-sheen: linear-gradient(155deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.05) 38%,
+    rgb(255 255 255 / 0.03) 65%, rgb(255 255 255 / 0.14) 100%);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 1px 0 0 rgb(255 255 255 / 0.28),
+    inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 -14px 24px -18px rgb(255 255 255 / 0.55),
+    0 18px 40px -18px rgb(6 18 38 / 0.55);
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  /* Keeps the field being typed in clear of the bar at the bottom. */
+  scroll-padding-block: 24px 120px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  line-height: 1.45;
+}
+
+/* A small copy of the home photo, already blurred and tinted by npm run pictures.
+   Fixed in its own layer, so scrolling stays smooth. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  background: url("../pictures/backdrop.webp") center / cover;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Glass that sits on the blue background. No blur, which keeps slow phones quick. */
+@utility glass {
+  background: var(--glass-sheen), color-mix(in srgb, var(--color-glass) var(--glass-tint, 64%), transparent);
+  box-shadow: var(--glass-edge);
+}
+
+/* Glass that floats over a picture or over scrolling text. Darker, so its text stays readable. */
+@utility glass-float {
+  background: var(--glass-sheen), color-mix(in srgb, var(--color-glass) 80%, transparent);
+  box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-glass);
+    backdrop-filter: none;
+  }
+}
+
+@utility title {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+@utility pill {
+  display: inline-flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 27px;
+  padding-inline: 26px;
+  background: var(--color-button);
+  box-shadow: inset 0 -8px 14px -10px rgb(60 110 170 / 0.45), 0 10px 24px -12px rgb(6 18 38 / 0.6);
+  color: var(--color-on-button);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+@utility round-button {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24px;
+  cursor: pointer;
+}
+
+/* 16px text stops iPhones zooming in. */
+@utility field {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid rgb(219 231 243 / 0.6);
+  padding-inline: 10px;
+  background: color-mix(in srgb, var(--color-field) 60%, transparent);
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 600;
+  & option {
+    background: var(--color-page);
+  }
+}
+
+/* Tick boxes and choices. White with a dark mark once chosen. */
+@utility tick {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 2px solid var(--color-soft);
+  cursor: pointer;
+  &:checked {
+    background: var(--color-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2310233d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4 8-9'/%3E%3C/svg%3E") center / 18px no-repeat;
+    border-color: var(--color-ink);
+  }
+  @media (forced-colors: active) {
+    appearance: auto;
+  }
+}
+
+/* Floats at the bottom of the screen on phones. The page leaves room for it. */
+@utility bottom-bar {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 37px;
+  padding: 10px 10px 10px 24px;
+  @variant lg {
+    position: static;
+  }
+}

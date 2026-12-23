@@ -1,0 +1,42 @@
+# Secrets: never upload these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.npmrc
+.vercel/
+supabase/.env
+supabase/.env.*
+supabase/.temp/
+supabase/.branches/
+
+# Database dumps and backups can hold customer details
+*.dump
+*.bak
+*.backup
+/backups/
+
+# Installed packages and build output
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs and test output
+*.log
+/test-results/
+/playwright-report/
+/test-messages/
+
+# Computer and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.claude/settings.local.json
