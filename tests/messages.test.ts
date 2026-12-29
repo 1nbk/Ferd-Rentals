@@ -146,7 +146,7 @@ test('customers cannot read messages, and nobody but the server can use the mess
   expect(await s.as(user, 'select id from public.messages')).toEqual([]);
   for (const who of [null, user, await s.person('superadmin')]) {
     for (const call of ['claim_messages(1)', 'queue_due_messages()', `account_state('a@example.com')`,
-      `take_attempt('x', 1, 1)`, `clear_attempts('x')`, `finish_message('${randomUUID()}')`]) {
+      `take_attempt('x', 1, 1)`, `clear_attempts('x')`, `code_expired('x', 'signup', 300)`, `finish_message('${randomUUID()}')`]) {
       await s.refused('42501', () => s.as(who, `select * from public.${call}`));
     }
   }

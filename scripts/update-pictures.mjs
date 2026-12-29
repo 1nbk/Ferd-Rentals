@@ -18,6 +18,7 @@ const descriptions = {
   'mercedes-benz-c300': 'dark grey Mercedes-Benz',
   'hyundai-elantra': 'red Hyundai Elantra',
   'toyota-corolla': 'dark grey Toyota Corolla',
+  'bmw-x3': 'black BMW X3',
 };
 
 function findPicture(name) {

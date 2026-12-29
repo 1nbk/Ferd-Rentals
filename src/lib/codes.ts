@@ -29,11 +29,11 @@ export const waitForCode = (admin: SupabaseClient, email: string) => take(admin,
 export const waitForSignIn = (admin: SupabaseClient, email: string) => take(admin, 'sign-in', email, 10, 900);
 export const signedIn = (admin: SupabaseClient, email: string) => clear(admin, 'sign-in', email);
 
-const codeText = (code: string, use: string) => `Your Ferds Rentals code is ${code}
+/** How long a code works. "Email OTP Expiration" in the Supabase dashboard should match. */
+export const CODE_MINUTES = 5;
+const codeText = (code: string) => `Your code is ${code}
 
-${use} It works for one hour. Never share it with anyone, not even our staff.
-
-If you didn't ask for this, you can ignore this email.`;
+It works for ${CODE_MINUTES} minutes. Don't share it with anyone.`;
 
 /** Starts or restarts a sign-up. `signUpId` ties it to one browser: see finishSignUp. */
 export async function sendSignUpCode(admin: SupabaseClient, sendEmail: Send, signUpId: string, signUp: SignUp): Promise<void> {
@@ -41,11 +41,9 @@ export async function sendSignUpCode(admin: SupabaseClient, sendEmail: Send, sig
   await clear(admin, 'code-signup', email);
   if ((await accountState(admin, email))?.verified) {
     await sendEmail({ id: randomUUID(), to: email, subject: 'You already have a Ferds Rentals account',
-      text: `Someone tried to sign up with this email address, but it already has an account.
+      text: `This email address already has an account. Sign in, or choose "Forgot your password?" on the sign-in page.
 
-If it was you, sign in instead. If you forgot your password, choose "Forgot your password?" on the sign-in page.
-
-If it wasn't you, you can ignore this email.` });
+If this wasn't you, ignore this email.` });
     return;
   }
   const link = { type: 'signup', email, password, options: { data: { ...signUp.details, sign_up_id: signUpId } } } as const;
@@ -59,9 +57,8 @@ If it wasn't you, you can ignore this email.` });
 async function sendFreshCode(admin: SupabaseClient, sendEmail: Send,
   link: Parameters<SupabaseClient['auth']['admin']['generateLink']>[0]): Promise<void> {
   const { properties } = await must(admin.auth.admin.generateLink(link));
-  const reset = link.type === 'recovery';
-  await sendEmail({ id: randomUUID(), to: link.email, subject: reset ? 'Your password reset code' : 'Your sign-up code',
-    text: codeText(properties!.email_otp, reset ? 'Enter it to choose a new password.' : 'Enter it to finish creating your account.') });
+  await sendEmail({ id: randomUUID(), to: link.email, subject: link.type === 'recovery' ? 'Your Ferds Rentals password reset code' : 'Your Ferds Rentals sign-up code',
+    text: codeText(properties!.email_otp) });
 }
 
 /** After a correct password, an unfinished sign-up moves to this browser. */
@@ -88,14 +85,17 @@ export async function sendResetCode(admin: SupabaseClient, sendEmail: Send, emai
   if (!account) return;
   if (account.verified) return sendFreshCode(admin, sendEmail, { type: 'recovery', email });
   await sendEmail({ id: randomUUID(), to: email, subject: 'Finish signing up to Ferds Rentals',
-    text: `You asked to reset your password, but this email address hasn't finished signing up yet. Please sign up again.
+    text: `This email address hasn't finished signing up yet. Please sign up again.
 
-If you didn't ask for this, you can ignore this email.` });
+If this wasn't you, ignore this email.` });
 }
 
 export type CodeResult = 'ok' | 'wrong' | 'too_many' | 'start_again';
 const isCode = (code: string) => /^\d{6,10}$/.test(code);
 const mayTry = async (admin: SupabaseClient, kind: 'signup' | 'recovery', email: string) => (await take(admin, `code-${kind}`, email, 5, 3600)) === 0;
+/** An expired code is swapped for one that can't be right, so the check takes as long and says the same for every address. */
+const tokenToCheck = async (admin: SupabaseClient, kind: 'signup' | 'recovery', email: string, code: string): Promise<string> =>
+  (await must(admin.rpc('code_expired', { p_email: email, p_kind: kind, p_seconds: CODE_MINUTES * 60 })) ? 'expired' : code);
 
 /**
  * Checks the code and signs the person in through `client`. If the sign-up was
@@ -107,7 +107,7 @@ export async function finishSignUp(admin: SupabaseClient, client: SupabaseClient
   if (account?.verified === false && account.details.sign_up_id !== signUpId) return 'start_again';
   if (!await mayTry(admin, 'signup', email)) return 'too_many';
   if (!isCode(code)) return 'wrong';
-  const { data, error } = await client.auth.verifyOtp({ email, token: code, type: 'signup' });
+  const { data, error } = await client.auth.verifyOtp({ email, token: await tokenToCheck(admin, 'signup', email, code), type: 'signup' });
   if (error || !data.user) return 'wrong';
   if (data.user.user_metadata.sign_up_id !== signUpId) {
     await must(admin.auth.admin.updateUserById(data.user.id, { password: randomBytes(24).toString('base64url') }));
@@ -122,7 +122,7 @@ export async function finishSignUp(admin: SupabaseClient, client: SupabaseClient
 export async function finishReset(admin: SupabaseClient, client: SupabaseClient, email: string, code: string, password: string): Promise<CodeResult> {
   if (!await mayTry(admin, 'recovery', email)) return 'too_many';
   if (!isCode(code)) return 'wrong';
-  const { data, error } = await client.auth.verifyOtp({ email, token: code, type: 'recovery' });
+  const { data, error } = await client.auth.verifyOtp({ email, token: await tokenToCheck(admin, 'recovery', email, code), type: 'recovery' });
   if (error || !data.user) return 'wrong';
   // Not with the secret key: that would sign this person out as well.
   const changed = await client.auth.updateUser({ password });

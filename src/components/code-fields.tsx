@@ -1,4 +1,5 @@
 import { sendNewCode } from '@/actions/account';
+import { CODE_MINUTES } from '@/lib/codes';
 import { senders } from '@/lib/messages/send';
 import { ActionForm, Field } from './form';
 import { Message } from './message';
@@ -12,7 +13,7 @@ export const TestModeNote = () => senders().testMode && (
 );
 
 export const CodeField = () => (
-  <Field name="code" label="Code" hint="It can take a minute to arrive. Check your spam folder too." inputMode="numeric"
+  <Field name="code" label="Code" hint={`It works for ${CODE_MINUTES} minutes. Not there? Check your spam folder.`} inputMode="numeric"
     autoComplete="one-time-code" maxLength={14} required />
 );
 

@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { requireProfile } from '@/lib/account';
-import { forgetCode, rememberCode, waitingCode } from '@/lib/code-cookie';
+import { forgetCode, rememberCode, waitingCode, type WaitingCode } from '@/lib/code-cookie';
 import * as codes from '@/lib/codes';
 import { safeNext, text, waitText, type FormState } from '@/lib/forms';
 import { senders } from '@/lib/messages/send';
@@ -20,6 +20,10 @@ const codeProblems = {
   too_many: 'Too many wrong codes. Please ask for a new one.',
   start_again: 'This sign-up was started again somewhere else. Please sign up again.',
 };
+/** Goes by when this browser asked, so it says the same for an address without an account. */
+const codeProblem = (result: Exclude<codes.CodeResult, 'ok'>, { askedAt }: WaitingCode) =>
+  (result === 'wrong' && askedAt && Date.now() - askedAt > codes.CODE_MINUTES * 60_000
+    ? 'That code has expired. Tap "Send a new code" to get another.' : codeProblems[result]);
 
 function failed(what: string, error: unknown): FormState {
   console.error(`${what}:`, error instanceof Error ? error.message : error);
@@ -49,7 +53,7 @@ export async function checkSignUpCode(_: FormState, form: FormData): Promise<For
   try {
     const result = await codes.finishSignUp(createAdminClient(), await createUserClient(), waiting.email, waiting.signUpId,
       text(form, 'code').replace(/\s/g, ''));
-    if (result !== 'ok') return { errors: { code: codeProblems[result] } };
+    if (result !== 'ok') return { errors: { code: codeProblem(result, waiting) } };
   } catch (error) { return failed('Sign-up code', error); }
   await forgetCode();
   redirect(safeNext(waiting.next));
@@ -126,7 +130,7 @@ export async function resetPassword(_: FormState, form: FormData): Promise<FormS
   try {
     const result = await codes.finishReset(createAdminClient(), await createUserClient(), waiting.email,
       text(form, 'code').replace(/\s/g, ''), password);
-    if (result !== 'ok') return { errors: { code: codeProblems[result] } };
+    if (result !== 'ok') return { errors: { code: codeProblem(result, waiting) } };
   } catch (error) { return failed('Password reset', error); }
   await forgetCode();
   redirect(safeNext(waiting.next));

@@ -1,4 +1,4 @@
-// Adds one clearly labelled sample record for each of the first four cars.
+// Adds one clearly labelled sample record for each of the first cars.
 // Prices are the owner's. Type, gearbox and seats are samples.
 // Run `npm run pictures` afterwards to add the pictures.
 import { connect } from './lib/db.mjs';
@@ -8,6 +8,7 @@ const cars = [
   { make: 'Mercedes-Benz', model: 'C300', type: 'Saloon', cedis: 2000 },
   { make: 'Hyundai', model: 'Elantra', type: 'Saloon', cedis: 1000 },
   { make: 'Toyota', model: 'Corolla', type: 'Saloon', cedis: 1000 },
+  { make: 'BMW', model: 'X3', type: 'SUV', cedis: 1500 },
 ];
 
 const db = await connect();

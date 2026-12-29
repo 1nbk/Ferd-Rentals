@@ -97,6 +97,31 @@ test('if the stranger signs up last, the owner is asked to start again', async (
   expect(await codes.finishSignUp(admin, visitor(), who.email, browser, who.code())).toBe('ok');
 });
 
+test('a sign-up code stops working after five minutes, and a new one works', async () => {
+  const who = person('slow');
+  const id = randomUUID();
+  const age = (time: string) => db.query('update auth.users set confirmation_sent_at = now() - $2::interval where email = $1 and confirmation_sent_at is not null', [who.email, time]);
+  await codes.sendSignUpCode(admin, who.send, id, who.signUp());
+  expect(who.inbox[0].text).toContain('5 minutes');
+  expect((await age('5 minutes 5 seconds')).rowCount).toBe(1);
+  expect(await codes.finishSignUp(admin, visitor(), who.email, id, who.code())).toBe('wrong');
+  expect(await profiles(who.email)).toEqual([]);
+  await codes.resendSignUpCode(admin, who.send, who.email, id);
+  await age('4 minutes 30 seconds');
+  expect(await codes.finishSignUp(admin, visitor(), who.email, id, who.code())).toBe('ok');
+});
+
+test('a reset code stops working after five minutes, and a new one works', async () => {
+  const who = await joined('slow-reset');
+  await codes.sendResetCode(admin, who.send, who.email);
+  const aged = await db.query("update auth.users set recovery_sent_at = now() - interval '5 minutes 5 seconds' where email = $1 and recovery_sent_at is not null", [who.email]);
+  expect(aged.rowCount).toBe(1);
+  expect(await codes.finishReset(admin, visitor(), who.email, who.code(), 'second password')).toBe('wrong');
+  expect(await signInError(who.email, 'first password')).toBeUndefined();
+  await codes.sendResetCode(admin, who.send, who.email);
+  expect(await codes.finishReset(admin, visitor(), who.email, who.code(), 'second password')).toBe('ok');
+});
+
 test('five wrong codes stop further tries until a new code is sent', async () => {
   const who = person('limit');
   const id = randomUUID();
