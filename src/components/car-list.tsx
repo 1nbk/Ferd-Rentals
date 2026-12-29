@@ -19,15 +19,16 @@ function CarSlide({ car, trip, first }: { car: Car; trip: Trip | null; first: bo
         <>
           {/* A tiny copy stretched over the screen looks blurred, so nothing has to be blurred live. */}
           <Image src={photo.src} alt="" width={32} height={20} className="absolute inset-0 size-full object-cover" />
-          {/* Fills the screen on laptops. On phones the whole car stays in view and the edges fade out. */}
+          {/* Fills the screen on laptops. On phones the whole car stays in view and the edges fade out.
+              When the dates or filter are open, it moves down to sit just above the name. */}
           <Image src={photo.src} alt={photo.alt} width={1120} height={700} preload={first} quality={85} sizes="100vw"
-            className="absolute inset-x-0 w-full object-cover portrait:top-[41%] portrait:aspect-[16/10] portrait:-translate-y-1/2 portrait:[mask-image:linear-gradient(transparent,#000_18%,#000_82%,transparent)] landscape:-top-[13%] landscape:h-full landscape:[mask-image:linear-gradient(#000_84%,transparent)]" />
+            className="absolute inset-x-0 w-full object-cover portrait:top-[41%] portrait:aspect-[16/10] portrait:-translate-y-1/2 portrait:group-has-[details[open]]/cars:top-auto portrait:group-has-[details[open]]/cars:bottom-[calc(219px+var(--bar))] portrait:group-has-[details[open]]/cars:translate-y-0 portrait:[mask-image:linear-gradient(transparent,#000_18%,#000_82%,transparent)] landscape:-top-[13%] landscape:h-full landscape:[mask-image:linear-gradient(#000_84%,transparent)]" />
         </>
       )}
       {/* Shade at the top and bottom keeps the text readable over any photo. */}
       <span className="absolute inset-x-0 top-0 h-80 bg-linear-to-b from-page/90 via-page/75 via-60% md:h-[420px] to-transparent" />
-      <span className="absolute inset-x-0 bottom-0 h-[360px] bg-linear-to-t from-page via-page/85 via-65% to-transparent portrait:h-[50%] portrait:via-page portrait:via-75%" />
-      <span className="absolute inset-x-0 bottom-0 mx-auto block w-full max-w-[1440px] px-5 pb-[78px] md:px-[5vw] md:pb-9">
+      <span className="absolute inset-x-0 bottom-0 h-[calc(360px+var(--bar))] bg-linear-to-t from-page via-page/85 via-65% to-transparent portrait:h-[50%] portrait:via-page portrait:via-75%" />
+      <span className="absolute inset-x-0 bottom-0 mx-auto block w-full max-w-[1440px] px-5 pb-[calc(78px+var(--bar))] md:px-[5vw] md:pb-[calc(36px+var(--bar))]">
         <h3 className="title text-[38px] md:text-[clamp(44px,5vw,72px)]">{car.make} {car.model}</h3>
         {sample && <span className="mt-1.5 block text-sm text-soft">{sample}</span>}
         {car.available > 1 && <span className="mt-1 block text-sm font-semibold">{car.available} available</span>}
@@ -60,7 +61,7 @@ export function CarList({ cars, trip, header, preloadFirst = false }: {
 
 export function CarListLoading() {
   return (
-    <div role="status" className="flex min-h-svh items-end bg-white/5 px-5 pb-[78px] motion-safe:animate-pulse md:px-[5vw] md:pb-9">
+    <div role="status" className="full-screen flex items-end bg-white/5 px-5 pb-[calc(78px+var(--bar))] motion-safe:animate-pulse md:px-[5vw] md:pb-[calc(36px+var(--bar))]">
       <p className="text-xl font-semibold">Loading cars</p>
     </div>
   );

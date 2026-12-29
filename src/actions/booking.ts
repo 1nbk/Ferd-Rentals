@@ -4,18 +4,11 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireProfile } from '@/lib/account';
 import { browseCars, loadSettings } from '@/lib/cars';
-import { text, type FormState } from '@/lib/forms';
+import { explain, text, type FormState } from '@/lib/forms';
 import { sendMessagesSoon } from '@/lib/messages/now';
 import { formatMoney } from '@/lib/money';
 import { createUserClient } from '@/lib/supabase/server';
 import { readTrip, tripQuery } from '@/lib/trip';
-
-/** Our own database refusals carry a key and a message that is safe to show. */
-function explain(what: string, error: { hint?: string | null; message: string }): string {
-  if (error.hint && /^[a-z_]+$/.test(error.hint)) return `${error.message.replace(/\.$/, '')}.`;
-  console.error(`${what}:`, error.message);
-  return 'Something went wrong. Please try again in a moment.';
-}
 
 export async function requestBooking(_: FormState, form: FormData): Promise<FormState> {
   const trip = readTrip(Object.fromEntries(['from', 'from_time', 'to', 'to_time'].map((name) => [name, text(form, name)])));

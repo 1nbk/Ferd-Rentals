@@ -167,6 +167,15 @@ test("customers and admins can't raise their own access", async () => {
   }
 });
 
+test('customers get nothing from the staff area, even by calling the database directly', async () => {
+  const times = { p_pickup: at(90), p_return: at(92) };
+  expect((await ama.rpc('staff_quote', times)).error?.hint).toBe('not_allowed');
+  expect((await visitor().rpc('staff_quote', times)).error?.code).toBe('42501');
+  expect((await staff.rpc('staff_quote', times)).data.some((row: { car_id: string }) => row.car_id === carId)).toBe(true);
+  for (const table of ['messages', 'contact_calls', 'rental_records']) expect((await ama.from(table).select('*')).data, table).toEqual([]);
+  expect((await ama.rpc('mark_whatsapp_sent', { p_message: randomUUID() })).error?.hint).toBe('not_allowed');
+});
+
 test('number plates and private files are staff only', async () => {
   expect((await ama.from('car_private').select('number_plate').eq('car_id', carId)).data).toEqual([]);
   expect((await visitor().from('car_private').select('number_plate')).error).not.toBeNull();

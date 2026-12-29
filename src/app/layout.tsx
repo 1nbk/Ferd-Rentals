@@ -14,8 +14,8 @@ export const viewport: Viewport = { themeColor: '#10233d' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={familjen.variable}>
-      <body className="relative flex min-h-dvh flex-col font-sans antialiased">
+    <html lang="en-GB" data-scroll-behavior="smooth" className={familjen.variable}>
+      <body className="relative flex min-h-svh flex-col font-sans antialiased">
         <div className="backdrop" />
         <a href="#main" className="pill sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-30">
           Skip to content

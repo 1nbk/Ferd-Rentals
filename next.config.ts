@@ -11,7 +11,8 @@ const wifiAddresses = Object.values(networkInterfaces()).flat()
 const nextConfig: NextConfig = {
   // Project rules: Next.js must not create AGENTS.md.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  // Room for one photo at a time. Phones make them smaller first.
+  experimental: { agentUpgrade: false, serverActions: { bodySizeLimit: '6mb' } },
   allowedDevOrigins: wifiAddresses,
   images: {
     qualities: [75, 85],

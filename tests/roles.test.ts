@@ -21,10 +21,15 @@ describe('accounts and roles', () => {
 
   test('the last superadmin cannot be removed or downgraded', run(async (s) => {
     const [first, second] = [await s.person('superadmin'), await s.person('superadmin')];
-    // Any real superadmins step down inside this rolled-back test only.
-    await s.sql(`update public.profiles set role = 'admin' where role = 'superadmin' and id not in ($1, $2)`, [first, second]);
+    // Real superadmins are never touched. Inside this rolled-back test, the rule counts only test accounts.
+    const [{ rule }] = await s.sql(`select pg_get_functiondef('private.guard_profile()'::regprocedure) as rule`);
+    const counted = "where role = 'superadmin' and id <> old.id";
+    expect(rule).toContain(counted);
+    await s.sql((rule as string).replace(counted, `${counted} and email like 'ferds-test-%'`));
+    // Nobody changes their own role, not even a superadmin.
+    await s.refused('own_role', () => s.call(first, 'set_user_role', { p_user: first, p_role: 'customer' }));
     await s.call(first, 'set_user_role', { p_user: second, p_role: 'admin' });
-    await s.refused('last_superadmin', () => s.call(first, 'set_user_role', { p_user: first, p_role: 'customer' }));
+    await s.refused('last_superadmin', () => s.sql(`update public.profiles set role = 'customer' where id = $1`, [first]));
     await s.refused('last_superadmin', () => s.sql('delete from auth.users where id = $1', [first]));
     await s.refused('already_set_up', () => s.sql(
       `select public.create_first_superadmin($1, 'Test', '1990-01-01', '+233200000000')`, [second]));

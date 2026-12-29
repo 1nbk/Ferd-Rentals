@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 
-/** Moves the return date along when the pickup is moved past it. Works without JavaScript too. */
+/** Moves the return date along when the pickup moves past it. Works without JavaScript too. */
 export function TripDates({ from, to, earliest, fromTime, toTime }: {
   from: string; to: string; earliest: string; fromTime: React.ReactNode; toTime: React.ReactNode;
 }) {
@@ -17,7 +17,7 @@ export function TripDates({ from, to, earliest, fromTime, toTime }: {
     }
   };
   const side = 'min-w-0 flex-1 space-y-1.5';
-  const pair = 'grid gap-1.5 xl:grid-cols-[1.2fr_1fr]';
+  const pair = 'grid grid-cols-1 gap-1.5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]';
   return (
     <div className="flex">
       <div className={`${side} pr-2.5 lg:pr-5`}>

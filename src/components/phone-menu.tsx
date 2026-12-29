@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import { MenuIcon } from './icons';
 
-/** The browser's own popover closes it on Escape or a tap outside. Choosing a link closes it too. */
+/** The browser's popover closes it on Escape or a tap outside. Choosing a link closes it too. */
 export function PhoneMenu({ children }: { children: React.ReactNode }) {
   const menu = useRef<HTMLDivElement>(null);
   return (

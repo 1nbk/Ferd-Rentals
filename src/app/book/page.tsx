@@ -30,6 +30,7 @@ export default async function Book({ searchParams }: PageProps<'/book'>) {
     return (
       <SimplePage title="Review your booking" back={back}>
         <Message title={profile.is_blocked ? "You can't make new bookings." : 'Staff make bookings in the admin area.'}>
+          {!profile.is_blocked && <Link href={`/staff/bookings/new${tripQuery(trip)}`} className={textLink}>Make this booking in the staff area</Link>}
           {profile.is_blocked && <p>Please contact us. You can still see <Link href="/bookings" className={textLink}>your bookings</Link>.</p>}
         </Message>
       </SimplePage>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { resetPassword } from '@/actions/account';
-import { CodeField, NewCode } from '@/components/code-fields';
+import { CodeField, NewCode, TestModeNote } from '@/components/code-fields';
 import { ActionForm, Field } from '@/components/form';
 import { Panel, SimplePage } from '@/components/simple-page';
 import { waitingCode } from '@/lib/code-cookie';
@@ -14,6 +14,7 @@ export default async function ResetPassword() {
   return (
     <SimplePage title="Choose a new password" back={{ href: '/forgot-password', label: 'Back' }} bar>
       <p className="px-2 text-lg">If <strong className="break-words">{waiting.email}</strong> has an account, we sent a code to it.</p>
+      <TestModeNote />
       <ActionForm action={resetPassword} button="Save password">
         <Panel>
           <CodeField />

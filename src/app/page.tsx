@@ -70,22 +70,23 @@ export default async function Home() {
 
   return (
     <>
-      <section className="relative isolate min-h-svh overflow-hidden">
+      <section className="full-screen relative isolate overflow-hidden">
         <HomeSlides first={<HomePicture />} second={<SecondHomePicture />} />
         {/* Shade behind the text keeps it readable over any picture. */}
         <div className="absolute inset-x-0 top-0 -z-10 h-[48%] bg-linear-to-b from-page/75 via-page/65 via-82% to-transparent md:h-[52%] md:via-85%" />
-        <div className="mx-auto flex min-h-svh max-w-[1440px] flex-col gap-7 px-3 pb-3 pt-4 md:px-[5vw] md:pb-9 md:pt-6">
+        <div className="full-screen mx-auto flex max-w-[1440px] flex-col gap-7 tiny:gap-3 px-3 pb-[calc(12px+var(--bar))] pt-4 md:px-[5vw] md:pb-[calc(36px+var(--bar))] md:pt-6">
           <SiteHeader home />
           <div className="flex-1 px-2 md:px-0 md:pt-6">
-            <h1 className="title text-[44px] max-[379px]:text-[40px] md:text-[clamp(44px,5vw,72px)]">Book online.<br />Pay when you collect the car.</h1>
-            <p className="mt-3.5 max-w-80 text-[17px] leading-snug md:text-xl">We call you to agree the pickup place.</p>
+            <h1 className="title text-[44px] max-[379px]:text-[40px] tiny:text-[30px] md:text-[clamp(44px,5vw,72px)]">Book online.<br />Pay when you collect the car.</h1>
+            <p className="mt-3.5 max-w-80 tiny:hidden text-[17px] leading-snug md:text-xl">We call you to agree the pickup place.</p>
           </div>
           <TripForm action="/cars" fields={suggestTrip(settings, now)} settings={settings} now={now} button="See available cars"
-            className="glass-float mt-52 flex flex-col gap-2 rounded-[38px] p-2.5 lg:max-w-[1000px] lg:flex-row lg:items-end lg:gap-6 lg:py-3.5 lg:pl-8 lg:pr-3.5" />
+            className="glass-float home-gap flex flex-col gap-2 rounded-[38px] p-2.5 lg:max-w-[1000px] lg:flex-row lg:items-end lg:gap-6 lg:py-3.5 lg:pl-8 lg:pr-3.5" />
         </div>
       </section>
 
-      <section id="cars" aria-label="Our cars">
+      {/* Reached by scrolling, when the browser's bar is already small, so it needs no space for it. */}
+      <section id="cars" aria-label="Our cars" className="[--bar:0px]">
         <Suspense fallback={<CarListLoading />}><OurCars settings={settings} /></Suspense>
       </section>
 

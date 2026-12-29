@@ -79,15 +79,21 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const wrong = { values: { email }, message: 'The email address or password is not right.' };
   if (!isEmail(email) || !password) return wrong;
   let unfinished = false;
+  let home = next;
   try {
     const admin = createAdminClient();
     const wait = await codes.waitForSignIn(admin, email);
     if (wait) return { values: { email }, message: `Too many tries. ${waitText(wait)}` };
-    const { error } = await (await createUserClient()).auth.signInWithPassword({ email, password });
+    const supabase = await createUserClient();
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error?.code === 'invalid_credentials') return wrong;
     if (error && error.code !== 'email_not_confirmed') throw error;
     unfinished = !!error;
     await codes.signedIn(admin, email);
+    if (data.user && next === '/bookings') {
+      const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.user.id).maybeSingle();
+      if (profile && profile.role !== 'customer') home = '/staff';
+    }
     if (unfinished) {
       const signUpId = randomUUID();
       await codes.moveSignUp(admin, email, signUpId);
@@ -95,7 +101,7 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
       if (!await codes.waitForCode(admin, email)) later(() => codes.resendSignUpCode(admin, senders().email, email, signUpId));
     }
   } catch (error) { return { values: { email }, ...failed('Sign-in', error) }; }
-  redirect(unfinished ? '/sign-up/code' : next);
+  redirect(unfinished ? '/sign-up/code' : home);
 }
 
 export async function forgotPassword(_: FormState, form: FormData): Promise<FormState> {

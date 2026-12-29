@@ -46,7 +46,7 @@ export function HomeSlides({ first, second }: { first: React.ReactNode; second: 
     <>
       {first}
       <div ref={layer} className={`absolute inset-0 -z-20 transition-opacity duration-1000 ${showSecond ? '' : 'opacity-0'}`}>{load && second}</div>
-      <div className="absolute bottom-[236px] right-3 z-10 md:bottom-[260px] md:right-[5vw] lg:bottom-11">
+      <div className="absolute bottom-[calc(236px+var(--bar))] right-3 z-10 md:bottom-[calc(260px+var(--bar))] md:right-[5vw] lg:bottom-[calc(44px+var(--bar))]">
         <PlayButton playing={playing} onClick={() => setPlaying(!playing)} what="pictures" />
       </div>
     </>
@@ -80,7 +80,7 @@ export function CarSlides({ children, count, header }: { children: React.ReactNo
   }, [playing, current, count]);
 
   return (
-    <div className="relative isolate flex min-h-svh flex-col overflow-hidden">
+    <div className="group/cars full-screen relative isolate flex flex-col overflow-hidden">
       <ul ref={list} onPointerDown={stop} onFocus={stop} onWheel={(event) => { if (event.deltaX) stop(); }}
         onScroll={({ currentTarget: row }) => setCurrent(Math.round(row.scrollLeft / row.clientWidth))}
         className="absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
@@ -90,9 +90,9 @@ export function CarSlides({ children, count, header }: { children: React.ReactNo
       <div onFocus={stop} className="pointer-events-none relative mx-auto w-full max-w-[1440px] px-3 pt-4 [--glass-tint:88%] md:px-[5vw] md:pt-6 [&_:is(a,button,summary,form,nav)]:pointer-events-auto">
         {header}
       </div>
-      <div className="min-h-[340px] flex-1 portrait:min-h-[470px]" />
+      <div className="min-h-[calc(340px+var(--bar))] flex-1 portrait:min-h-[calc(470px+var(--bar))]" />
       {count > 1 && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[1440px] items-center gap-2.5 px-3 pb-3 [--glass-tint:88%] md:justify-end md:px-[5vw] md:pb-9 [&>button]:pointer-events-auto">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-[1440px] items-center gap-2.5 px-3 pb-[calc(12px+var(--bar))] [--glass-tint:88%] md:justify-end md:px-[5vw] md:pb-[calc(36px+var(--bar))] [&>button]:pointer-events-auto">
           <p aria-live={playing ? 'off' : 'polite'} className="mr-auto pl-2 font-semibold md:mr-3">Car {current + 1} of {count}</p>
           <PlayButton playing={playing} onClick={() => setPlaying(!playing)} what="cars" />
           <button type="button" aria-label="Previous car" aria-disabled={current === 0} onClick={() => choose(current - 1)}

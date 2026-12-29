@@ -21,6 +21,7 @@ export default async function Account({ searchParams }: PageProps<'/account'>) {
         <Panel><ContactFields phone={profile.phone} whatsapp={profile.whatsapp} method={profile.contact_method} /></Panel>
       </ActionForm>
       <div className="flex flex-wrap items-center justify-between gap-x-6 px-2">
+        {profile.role !== 'customer' && <Link href="/staff" className={textLink}>Staff area</Link>}
         <Link href="/bookings" className={textLink}>My bookings</Link>
         <form action={signOut}><button type="submit" className={`${textLink} cursor-pointer`}>Sign out</button></form>
       </div>
