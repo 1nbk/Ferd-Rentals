@@ -17,7 +17,7 @@ const descriptions = {
   'ford-f-150': 'blue Ford F-150',
   'mercedes-benz-c300': 'dark grey Mercedes-Benz',
   'hyundai-elantra': 'red Hyundai Elantra',
-  'toyota-corolla': 'black Toyota Corolla',
+  'toyota-corolla': 'dark grey Toyota Corolla',
 };
 
 function findPicture(name) {
