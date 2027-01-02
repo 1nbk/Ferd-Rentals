@@ -126,7 +126,9 @@ test('an interrupted message is not sent again', run(async (s) => {
 }));
 
 test('a message that cannot be queued never stops the booking', run(async (s) => {
-  await s.sql(`alter table public.messages add constraint test_refuse check (event_key <> 'received') not valid`);
+  // Breaks the message step for this transaction only. Changing the table would make every other booking wait.
+  await s.sql(`create or replace function private.message_details(b public.bookings) returns jsonb
+    language plpgsql stable security definer set search_path = '' as $$ begin raise exception 'Test'; end $$`);
   const booking = await s.request(await s.person(), await s.car());
   expect(booking.status).toBe('pending');
   expect(await sent(s, booking.id)).toEqual([]);

@@ -133,8 +133,9 @@ export function sandboxRunner() {
   return {
     open: async () => { db = await connect(); },
     close: async () => { await db?.end(); },
-    run: (test: (s: Sandbox) => Promise<void>) => async () => {
-      await db.query('begin');
+    /** With steady, the test never sees rows that other test files save while it runs. */
+    run: (test: (s: Sandbox) => Promise<void>, { steady = false } = {}) => async () => {
+      await db.query(steady ? 'begin isolation level repeatable read' : 'begin');
       try { await test(new Sandbox(db)); } finally { await db.query('rollback'); }
     },
   };

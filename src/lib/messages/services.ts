@@ -15,7 +15,7 @@ export function gmail(address: string, appPassword: string): Send {
     try { await transport.verify(); }
     catch (error) { throw emailProblem(error, true); }
     try {
-      await transport.sendMail({ from: { name: 'Ferds Rentals', address }, to: { name: '', address: to }, subject, text });
+      await transport.sendMail({ from: { name: 'FerdsRental', address }, to: { name: '', address: to }, subject, text });
     } catch (error) { throw emailProblem(error); }
   };
 }

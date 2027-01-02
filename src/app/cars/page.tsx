@@ -100,7 +100,7 @@ export default async function Cars({ searchParams }: PageProps<'/cars'>) {
   if (cars.length > 0) {
     return (
       <section aria-label="Cars">
-        <CarList cars={cars} trip={trip} preloadFirst header={<><SiteHeader /><div className="md:pt-6">{top}</div></>} />
+        <CarList cars={cars} trip={trip} preloadFirst header={<><SiteHeader /><div className="pt-3 md:pt-6">{top}</div></>} />
       </section>
     );
   }

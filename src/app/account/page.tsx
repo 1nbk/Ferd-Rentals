@@ -14,7 +14,7 @@ export default async function Account({ searchParams }: PageProps<'/account'>) {
   const next = asked ? safeNext(asked) : '';
   const profile = await requireProfile(`/account${next && `?next=${encodeURIComponent(next)}`}`);
   return (
-    <SimplePage title="Your account" back={next ? { href: next, label: 'Back' } : { href: '/', label: 'Back to home' }} bar>
+    <SimplePage title="Your account" back={next ? { href: next, label: 'Back' } : { href: '/', label: 'Back to home' }}>
       <Rows rows={[['Name', profile.full_name], ['Email', profile.email]]} />
       <ActionForm action={saveContact} button="Save changes">
         <Keep values={{ next }} />

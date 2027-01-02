@@ -13,7 +13,7 @@ export default async function SignUpCode() {
   const waiting = await waitingCode('signup');
   if (!waiting) redirect('/sign-up');
   return (
-    <SimplePage title="Enter your code" back={{ href: '/sign-up', label: 'Back to sign up' }} bar>
+    <SimplePage title="Enter your code" back={{ href: '/sign-up', label: 'Back to sign up' }}>
       <p className="px-2 text-lg">Enter the code for <strong className="break-words">{waiting.email}</strong> to finish. We send it by email.</p>
       <TestModeNote />
       <ActionForm action={checkSignUpCode} button="Continue"><Panel><CodeField /></Panel></ActionForm>

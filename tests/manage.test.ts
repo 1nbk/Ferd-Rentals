@@ -38,7 +38,7 @@ test('the income report adds up payments and refunds, and leaves out voided ones
   await s.refused('bad_dates', () => report(today, '2020-01-01'));
   for (const who of [admin, me]) await s.refused('not_allowed', () => s.call(who, 'income_report', { p_from: today, p_to: today }));
   await s.refused('42501', () => s.call(null, 'income_report', { p_from: today, p_to: today }));
-}));
+}, { steady: true }));
 
 test('new terms are needed for new bookings, and old versions stay', run(async (s) => {
   const [boss, me, car] = [await s.person('superadmin'), await s.person(), await s.car()];

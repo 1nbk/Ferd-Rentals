@@ -17,7 +17,9 @@ export default async function Today() {
   const { calls, tasks, failed, pickups, returns, overdue } = await loadToday(now.getTime());
   const time = now.toISOString();
   return (
-    <StaffPage title="Today" tab="Today">
+    <StaffPage title="Today" tab="Today" wide>
+      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 lg:space-y-0">
+      <div className="space-y-4">
       {overdue.length > 0 && (
         <Section title="Overdue cars" count={overdue.length}>
           {overdue.map(({ booking, nextAffected }) => (
@@ -35,6 +37,8 @@ export default async function Today() {
             line={<>{callLine(booking)}<br />Pickup {when(booking.pickup_at)}<br />Confirm by {when(booking.expires_at!)}</>} />
         ))}
       </Section>
+      </div>
+      <div className="space-y-4">
       <Section title="WhatsApp messages to send" count={tasks.length} empty="Nothing to send.">
         {tasks.map((message) => <WhatsAppTask key={message.id} message={message} />)}
       </Section>
@@ -49,6 +53,8 @@ export default async function Today() {
           <BookingCard key={booking.id} booking={booking} buttons go={{ href: 'return', label: 'Record the return' }} line={<>{when(booking.return_at)}<br />{booking.return_place ?? booking.pickup_place}</>} />
         ))}
       </Section>
+      </div>
+      </div>
     </StaffPage>
   );
 }

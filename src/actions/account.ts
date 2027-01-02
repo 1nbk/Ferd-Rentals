@@ -18,6 +18,7 @@ const FAILED = 'Something went wrong. Please try again in a moment.';
 const codeProblems = {
   wrong: 'That code is not right, or it has expired. Check the newest email from us.',
   too_many: 'Too many wrong codes. Please ask for a new one.',
+  busy: 'We are very busy right now. Wait a minute, then enter the same code again.',
   start_again: 'This sign-up was started again somewhere else. Please sign up again.',
 };
 /** Goes by when this browser asked, so it says the same for an address without an account. */

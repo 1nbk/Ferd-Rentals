@@ -5,6 +5,7 @@ import { Panel } from '@/components/simple-page';
 import { Fold, StaffPage } from '@/components/staff';
 import { Keep } from '@/components/trip-form';
 import { loadStaffMembers, requireSuperadmin } from '@/lib/manage';
+import { showPhone } from '@/lib/phone';
 import { roleText } from '@/lib/manage-text';
 
 export const metadata: Metadata = { title: 'Staff' };
@@ -19,7 +20,7 @@ export default async function People() {
         <section key={person.id} className="glass rounded-[28px] px-4 py-3.5">
           <h2 className="break-words text-lg font-semibold">{person.full_name}</h2>
           <p>{roleText[person.role]}{person.id === me.id && ' (you)'}</p>
-          <p className="break-words text-soft">{person.email}<br />{person.phone}</p>
+          <p className="break-words text-soft">{person.email}<br />{showPhone(person.phone)}</p>
           {person.id === me.id ? <p className="mt-1 text-[15px] text-soft">Only another superadmin can change your role.</p> : (
             <div className="mt-3">
               <Fold key={person.role} title="Change role">

@@ -1,7 +1,8 @@
 'use client';
 
-import { createContext, startTransition, useActionState, useContext, useEffect, useId, useRef } from 'react';
+import { createContext, startTransition, useActionState, useContext, useEffect, useId, useRef, useState } from 'react';
 import type { FormState } from '@/lib/forms';
+import { showPhone } from '@/lib/phone';
 
 const Answers = createContext<FormState>({});
 export type FormAction = (state: FormState, form: FormData) => Promise<FormState>;
@@ -49,13 +50,22 @@ export function Field({ name, label, hint, value, ...input }: {
   const { errors, values } = useContext(Answers);
   const id = useId();
   const error = errors?.[name];
+  const secret = input.type === 'password';
+  const [shown, setShown] = useState(false);
   return (
     <div>
       <label htmlFor={id} className="block font-semibold">{label}</label>
       {hint && <p id={`${id}-hint`} className="text-[15px] text-soft">{hint}</p>}
-      <input id={id} name={name} defaultValue={values?.[name] ?? value} aria-invalid={error ? true : undefined}
-        aria-describedby={[hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined}
-        {...input} className="field mt-1.5" />
+      <div className="relative mt-1.5">
+        <input id={id} name={name} defaultValue={values?.[name] ?? value} aria-invalid={error ? true : undefined}
+          aria-describedby={[hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined}
+          {...input} {...(secret && { type: shown ? 'text' : 'password', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false })}
+          className={`field ${secret ? 'pr-[72px]' : ''}`} />
+        {secret && (
+          <button type="button" aria-label={shown ? 'Hide password' : 'Show password'} onClick={() => setShown(!shown)}
+            className="absolute inset-y-0 right-0 min-w-16 cursor-pointer rounded-[14px] px-3 text-[15px] font-semibold underline underline-offset-4">{shown ? 'Hide' : 'Show'}</button>
+        )}
+      </div>
       <Problem id={`${id}-error`} text={error} />
     </div>
   );
@@ -138,12 +148,12 @@ export function BirthField() {
 export function ContactFields({ phone, whatsapp, method, staff = false }: { phone?: string; whatsapp?: string | null; method?: string; staff?: boolean }) {
   return (
     <>
-      <Field name="phone" label="Phone number" hint={staff ? undefined : 'We will call you on this number.'} type="tel" autoComplete={staff ? 'off' : 'tel'} value={phone} required />
+      <Field name="phone" label="Phone number" hint={staff ? undefined : 'We will call you on this number.'} type="tel" autoComplete={staff ? 'off' : 'tel'} value={phone && showPhone(phone)} required />
       <div className="group">
         <Tick name="same_whatsapp" ticked={!phone || phone === whatsapp}>{staff ? 'Their WhatsApp number is the same' : 'My WhatsApp number is the same as my phone number'}</Tick>
         <div className="mt-2 group-has-[[name=same\_whatsapp]:checked]:hidden">
           <Field name="whatsapp" label="WhatsApp number" hint={staff ? "Leave this empty if they don't use WhatsApp." : "Leave this empty if you don't use WhatsApp."} type="tel"
-            value={phone === whatsapp ? '' : whatsapp ?? ''} />
+            value={!whatsapp || phone === whatsapp ? '' : showPhone(whatsapp)} />
         </div>
       </div>
       <Choices name="contact_method" label={staff ? 'How should we send them updates?' : 'How should we send you updates?'} value={method}

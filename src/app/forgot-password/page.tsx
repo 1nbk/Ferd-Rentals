@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: 'Forgot your password?' };
 export default async function ForgotPassword({ searchParams }: PageProps<'/forgot-password'>) {
   const next = safeNext((await searchParams).next);
   return (
-    <SimplePage title="Forgot your password?" back={{ href: `/sign-in?next=${encodeURIComponent(next)}`, label: 'Back to sign in' }} bar>
+    <SimplePage title="Forgot your password?" back={{ href: `/sign-in?next=${encodeURIComponent(next)}`, label: 'Back to sign in' }}>
       <p className="px-2 text-lg">Enter your email address and we&apos;ll send you a code.</p>
       <ActionForm action={forgotPassword} button="Send code">
         <Keep values={{ next }} />

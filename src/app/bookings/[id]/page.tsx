@@ -5,11 +5,12 @@ import { cancelBooking } from '@/actions/booking';
 import { days } from '@/components/car-list';
 import { ActionForm } from '@/components/form';
 import { Message } from '@/components/message';
-import { Panel, Rows, SimplePage } from '@/components/simple-page';
+import { CarPhoto, Panel, Progress, Rows, SimplePage } from '@/components/simple-page';
 import { Keep } from '@/components/trip-form';
 import { requireProfile } from '@/lib/account';
 import { businessNumbers, loadBookings, statusText } from '@/lib/bookings';
 import { formatMoney } from '@/lib/money';
+import { showPhone } from '@/lib/phone';
 import { formatWhen } from '@/lib/trip';
 
 export const metadata: Metadata = { title: 'Your booking' };
@@ -28,12 +29,14 @@ export default async function BookingPage({ params, searchParams }: PageProps<'/
   const reason = ['declined', 'cancelled'].includes(status) ? booking.closed_reason : null;
 
   return (
-    <SimplePage title={sent ? 'Request sent' : 'Your booking'} back={{ href: '/bookings', label: 'Back to my bookings' }} bar>
+    <SimplePage title={sent ? 'Request sent' : 'Your booking'} back={{ href: '/bookings', label: 'Back to my bookings' }}>
       <Message title={statusText[status]}>
-        {waiting && <p>We will call you on {profile.phone} to check your details and agree a pickup place. Then we confirm your booking.</p>}
+        {waiting && <p>We will call you on <span className="whitespace-nowrap">{showPhone(profile.phone)}</span> to check your details and agree a pickup place. Then we confirm your booking.</p>}
         {status === 'expired' && <p>We didn&apos;t confirm this in time, so we no longer hold the car. Please send a new request.</p>}
         {reason && <p>{reason === 'Cancelled by customer' ? 'You cancelled this booking.' : reason}</p>}
       </Message>
+      {coming && <Progress done={waiting ? 1 : 3} />}
+      <CarPhoto photo={booking.photo} />
       <Rows rows={[
         ['Reference', booking.reference],
         ['Car', booking.cars ? `${booking.cars.make} ${booking.cars.model}` : 'Car'],

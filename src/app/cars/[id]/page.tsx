@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { days, photoShape } from '@/components/car-list';
+import { CalendarIcon, CarIcon, GearIcon, SeatIcon } from '@/components/icons';
 import { Message } from '@/components/message';
 import { BackLink, Page } from '@/components/site-header';
 import { TripForm } from '@/components/trip-form';
@@ -32,6 +33,16 @@ function Row({ label, value }: { label: string; value: string | number | null })
   );
 }
 
+const Fact = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: string | number | null }) => (
+  <div className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-field/45 px-3 py-2.5">
+    <span className="flex-none text-soft">{icon}</span>
+    <div className="min-w-0">
+      <dt className="text-sm leading-tight text-soft">{label}</dt>
+      <dd className="break-words font-semibold leading-tight">{value ?? 'To confirm'}</dd>
+    </div>
+  </div>
+);
+
 export default async function CarPage({ params, searchParams }: PageProps<'/cars/[id]'>) {
   const { id } = await params;
   const read = readTrip(await searchParams);
@@ -55,7 +66,7 @@ export default async function CarPage({ params, searchParams }: PageProps<'/cars
   );
 
   return (
-    <Page bar>
+    <Page>
       <article className="lg:grid lg:grid-cols-2 lg:gap-x-12">
         <div>
           <BackLink href={`/cars${tripQuery(trip)}`} label="Back to cars" />
@@ -88,16 +99,18 @@ export default async function CarPage({ params, searchParams }: PageProps<'/cars
           )}
           {!offer && form}
 
-          <section aria-label="Details" className="glass rounded-[32px] px-5 pb-2 pt-[18px]">
+          <section aria-label="Details" className="glass rounded-[32px] px-5 pb-5 pt-[18px]">
             <h2 className="pb-2.5 text-[23px] font-semibold tracking-[-0.02em]">{free ? <span role="status">Free on your dates</span> : 'Details'}</h2>
-            <dl>
-              {trip && free && <Row label="Pickup" value={formatWhen(trip.pickup)} />}
-              {trip && free && <Row label="Return" value={formatWhen(trip.back)} />}
-              {free && offer.available > 1 && <Row label="Available" value={`${offer.available} cars`} />}
-              <Row label="Year" value={car.year} />
-              <Row label="Type" value={car.car_type} />
-              <Row label="Gearbox" value={car.transmission && (car.transmission === 'automatic' ? 'Automatic' : 'Manual')} />
-              <Row label="Seats" value={car.seats} />
+            {trip && free && <dl className="pb-1.5">
+              <Row label="Pickup" value={formatWhen(trip.pickup)} />
+              <Row label="Return" value={formatWhen(trip.back)} />
+              {offer.available > 1 && <Row label="Available" value={`${offer.available} cars`} />}
+            </dl>}
+            <dl className="grid grid-cols-2 gap-2">
+              <Fact icon={<CalendarIcon />} label="Year" value={car.year} />
+              <Fact icon={<CarIcon />} label="Type" value={car.car_type} />
+              <Fact icon={<GearIcon />} label="Gearbox" value={car.transmission && (car.transmission === 'automatic' ? 'Automatic' : 'Manual')} />
+              <Fact icon={<SeatIcon />} label="Seats" value={car.seats} />
             </dl>
           </section>
 

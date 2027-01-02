@@ -8,7 +8,7 @@ const cars = [
   { make: 'Mercedes-Benz', model: 'C300', type: 'Saloon', cedis: 2000 },
   { make: 'Hyundai', model: 'Elantra', type: 'Saloon', cedis: 1000 },
   { make: 'Toyota', model: 'Corolla', type: 'Saloon', cedis: 1000 },
-  { make: 'BMW', model: 'X3', type: 'SUV', cedis: 1500 },
+  { make: 'BMW', model: 'X3', type: 'SUV', cedis: 2000 },
 ];
 
 const db = await connect();

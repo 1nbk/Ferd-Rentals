@@ -12,7 +12,7 @@ export default async function ResetPassword() {
   const waiting = await waitingCode('recovery');
   if (!waiting) redirect('/forgot-password');
   return (
-    <SimplePage title="Choose a new password" back={{ href: '/forgot-password', label: 'Back' }} bar>
+    <SimplePage title="Choose a new password" back={{ href: '/forgot-password', label: 'Back' }}>
       <p className="px-2 text-lg">If <strong className="break-words">{waiting.email}</strong> has an account, we sent a code to it.</p>
       <TestModeNote />
       <ActionForm action={resetPassword} button="Save password">

@@ -11,6 +11,10 @@
   --color-problem: #ffd3cc;
   --color-button: rgb(255 255 255 / 0.94);
   --color-on-button: #10233d;
+  /* Booking statuses in the staff area. Each one always has words or a letter too. */
+  --color-call: #ffd98a;
+  --color-confirmed: #a9e8bf;
+  --color-out: #a8d5ff;
   --font-sans: var(--font-familjen), system-ui, sans-serif;
   --glass-sheen: linear-gradient(155deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.05) 38%,
     rgb(255 255 255 / 0.03) 65%, rgb(255 255 255 / 0.14) 100%);
@@ -171,6 +175,21 @@ summary::-webkit-details-marker {
       margin: 0;
       text-align: left;
     }
+    /* Chrome's calendar picture keeps its place at the edge, so a narrow box can't cut it off. */
+    position: relative;
+    &::-webkit-calendar-picker-indicator {
+      position: absolute;
+      right: 6px;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      padding: 0;
+      cursor: pointer;
+      /* No room on the smallest phones. A tap on the box opens the calendar there. */
+      @media (max-width: 345px) {
+        display: none;
+      }
+    }
   }
   &:is(select) {
     appearance: none;
@@ -209,7 +228,19 @@ summary::-webkit-details-marker {
   }
 }
 
-/* Floats at the bottom of the screen on phones. The page leaves room for it. */
+/* Room at the end of the page, so the bar at the bottom of a phone never hides the footer. */
+@media (max-width: 1023px) {
+  body:has(.bottom-bar) footer {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 639px) {
+  body:has(.staff-bar) footer {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Floats at the bottom of the screen on phones. */
 @utility bottom-bar {
   position: fixed;
   inset-inline: 12px;

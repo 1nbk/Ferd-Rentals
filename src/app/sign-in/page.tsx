@@ -15,7 +15,7 @@ export default async function SignIn({ searchParams }: PageProps<'/sign-in'>) {
   if (await currentProfile()) redirect(next);
   const query = `?next=${encodeURIComponent(next)}`;
   return (
-    <SimplePage title="Sign in" back={{ href: '/', label: 'Back to home' }} bar>
+    <SimplePage title="Sign in" back={{ href: '/', label: 'Back to home' }}>
       {next.startsWith('/book?') && <p className="px-2 text-lg">Sign in or create an account to book. We&apos;ll keep your car and dates.</p>}
       <Link href={`/sign-up${query}`} className="glass flex min-h-14 items-center justify-between rounded-[28px] px-5 text-lg font-semibold">
         New here? Create an account<span aria-hidden="true">&rarr;</span>

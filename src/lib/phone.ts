@@ -1,3 +1,6 @@
+/** "+233 20 000 0000". Other countries group their numbers differently, so those stay as they are. */
+export const showPhone = (phone: string) => phone.replace(/^(\+233)(\d{2})(\d{3})(\d{4})$/, '$1 $2 $3 $4');
+
 /** Ghana 0XX XXX XXXX or any international number, as +countrycode digits. Null if invalid. */
 export function toInternationalPhone(input: string): string | null {
   const text = input.trim();

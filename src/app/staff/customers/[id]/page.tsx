@@ -7,8 +7,9 @@ import { Message } from '@/components/message';
 import { Panel, Rows } from '@/components/simple-page';
 import { BookingCard, Fold, Section, smallButton, StaffPage } from '@/components/staff';
 import { Keep } from '@/components/trip-form';
+import { showPhone } from '@/lib/phone';
 import { loadCustomer, requireStaff, searchBookings } from '@/lib/staff';
-import { channelText, dayText, readSearch, staffStatus, when, whatsappLink } from '@/lib/staff-text';
+import { channelText, dayText, readSearch, when, whatsappLink } from '@/lib/staff-text';
 
 export const metadata: Metadata = { title: 'Customer' };
 
@@ -24,18 +25,18 @@ export default async function CustomerPage({ params, searchParams }: PageProps<'
     <StaffPage title={customer.full_name} tab="Customers" back={{ href: '/staff/customers', label: 'Back to customers' }}>
       {customer.is_blocked && <Message title="Blocked from booking"><p>{customer.blocked_reason}</p></Message>}
       <Rows rows={[
-        ['Phone', customer.phone], ...row('WhatsApp', customer.whatsapp), ['Email', customer.email],
+        ['Phone', showPhone(customer.phone)], ...row('WhatsApp', customer.whatsapp && showPhone(customer.whatsapp)), ['Email', customer.email],
         ['Send updates by', channelText[customer.contact_method]], ['Date of birth', dayText(customer.date_of_birth)], ['Joined', dayText(customer.created_at)],
       ]} />
       <div className="flex gap-2.5">
         <a href={`tel:${customer.phone}`} className={smallButton}>Call</a>
-        {customer.whatsapp && <a href={whatsappLink(customer.whatsapp, `Hello ${customer.full_name}, this is Ferds Rentals.`)} target="_blank" rel="noreferrer" className={smallButton}>WhatsApp</a>}
+        {customer.whatsapp && <a href={whatsappLink(customer.whatsapp, `Hello ${customer.full_name}, this is FerdsRental.`)} target="_blank" rel="noreferrer" className={smallButton}>WhatsApp</a>}
       </div>
       {!customer.is_blocked && <Link href={`/staff/bookings/new?customer=${customer.id}`} className="pill w-full">Make a booking for them</Link>}
       <Section title="Bookings" count={page > 1 ? undefined : bookings.length} empty="No bookings yet.">
         {bookings.map((booking) => (
-          <BookingCard key={booking.id} booking={booking}
-            line={<><strong className="text-ink">{staffStatus[booking.status]}</strong><br />{when(booking.pickup_at)} to {when(booking.return_at)}</>} />
+          <BookingCard key={booking.id} booking={booking} status
+            line={<>{when(booking.pickup_at)} to {when(booking.return_at)}</>} />
         ))}
       </Section>
       {(more || page > 1) && (

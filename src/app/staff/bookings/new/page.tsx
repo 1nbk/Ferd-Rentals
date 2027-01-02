@@ -10,6 +10,7 @@ import { Section, StaffPage } from '@/components/staff';
 import { Keep, TripForm } from '@/components/trip-form';
 import { loadSettings } from '@/lib/cars';
 import { formatMoney } from '@/lib/money';
+import { showPhone } from '@/lib/phone';
 import { loadCustomer, requireStaff, staffQuote, type Quote } from '@/lib/staff';
 import { when } from '@/lib/staff-text';
 import { readTrip, suggestTrip } from '@/lib/trip';
@@ -42,7 +43,7 @@ export default async function NewBooking({ searchParams }: PageProps<'/staff/boo
           ['Price', `${formatMoney(car.daily_price_pesewas)} a day`], ['Total', `${formatMoney(car.rental_total_pesewas)} for ${days(car.rental_days)}`]]} />
         {self ? <Message title="This booking is for you."><Link href={form} className={textLink}>It&apos;s for a customer</Link></Message>
           : me.role === 'superadmin' && !customer && <Link href={`${form}&for=me`} className={`${textLink} px-2`}>This booking is for me</Link>}
-        {customer && <Message title={`For ${customer.full_name}`}><p>{customer.phone}. They will see it in My bookings.</p></Message>}
+        {customer && <Message title={`For ${customer.full_name}`}><p>{showPhone(customer.phone)}. They will see it in My bookings.</p></Message>}
         <ActionForm key={String(self)} action={createBooking} button="Make booking" bar={false} main>
           <Keep values={{ ...trip.fields, car: car.car_id, customer: customer?.id ?? '', for: self ? 'me' : '' }} />
           {!self && !customer && (
@@ -60,7 +61,7 @@ export default async function NewBooking({ searchParams }: PageProps<'/staff/boo
   }
   return (
     <StaffPage title="New booking" tab="New booking">
-      {customer && <Message title={`For ${customer.full_name}`}><p>{customer.is_blocked ? 'This customer is blocked from booking.' : customer.phone}</p></Message>}
+      {customer && <Message title={`For ${customer.full_name}`}><p>{customer.is_blocked ? 'This customer is blocked from booking.' : showPhone(customer.phone)}</p></Message>}
       <TripForm keep={{ customer: customer?.id ?? '' }} action="/staff/bookings/new" fields={trip?.fields ?? suggestTrip({ ...settings, noticeMinutes: 0 }, new Date().getTime())} settings={settings}
         now={new Date().getTime()} button="Show free cars" className="glass flex flex-col gap-2 rounded-[32px] p-2.5" />
       {(result?.problem || read === 'bad') && <Message alert title={result?.problem ?? 'Please choose the pickup and return again.'} />}

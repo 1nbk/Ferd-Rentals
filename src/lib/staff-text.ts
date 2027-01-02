@@ -30,7 +30,7 @@ export const messageLink = (message: { recipient: string; event: MessageEvent; d
   whatsappLink(message.recipient, writeMessage(message.event, 'whatsapp', message.details).text);
 /** Opens a chat to arrange the call or ask a question. */
 export const contactLink = (b: { customer_whatsapp: string; customer_name: string; reference: string; cars: { make: string; model: string } }) =>
-  whatsappLink(b.customer_whatsapp, `Hello ${b.customer_name}, this is Ferds Rentals about your booking ${b.reference} for the ${b.cars.make} ${b.cars.model}. When is a good time to call you?`);
+  whatsappLink(b.customer_whatsapp, `Hello ${b.customer_name}, this is FerdsRental about your booking ${b.reference} for the ${b.cars.make} ${b.cars.model}. When is a good time to call you?`);
 
 /** Two cars of the same model without number plates still need different names. */
 export function carNames(cars: { id: string; make: string; model: string; car_private: { number_plate: string | null } | null }[]): [string, string][] {

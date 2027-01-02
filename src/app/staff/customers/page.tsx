@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Form from 'next/form';
 import Link from 'next/link';
 import { smallButton, StaffPage } from '@/components/staff';
+import { showPhone } from '@/lib/phone';
 import { requireStaff, searchCustomers } from '@/lib/staff';
 import { readSearch, searchQuery } from '@/lib/staff-text';
 
@@ -25,7 +26,7 @@ export default async function Customers({ searchParams }: PageProps<'/staff/cust
       {customers.map((customer) => (
         <Link key={customer.id} href={`/staff/customers/${customer.id}`} prefetch={false} className="glass block rounded-[28px] px-4 py-3.5">
           <span className="block break-words text-lg font-semibold underline underline-offset-4">{customer.full_name}</span>
-          <span className="block">{customer.phone}</span>
+          <span className="block">{showPhone(customer.phone)}</span>
           <span className="block break-words text-soft">{customer.email}</span>
           {customer.is_blocked && <span className="block font-semibold text-problem">Blocked from booking</span>}
         </Link>

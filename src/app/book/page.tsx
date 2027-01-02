@@ -5,12 +5,13 @@ import { requestBooking } from '@/actions/booking';
 import { days } from '@/components/car-list';
 import { ActionForm, Tick } from '@/components/form';
 import { Message } from '@/components/message';
-import { Panel, Rows, SimplePage, textLink } from '@/components/simple-page';
+import { CarPhoto, Panel, Rows, SimplePage, textLink } from '@/components/simple-page';
 import { Keep } from '@/components/trip-form';
 import { requireProfile } from '@/lib/account';
 import { currentTerms } from '@/lib/bookings';
 import { browseCars, loadSettings } from '@/lib/cars';
 import { formatMoney } from '@/lib/money';
+import { showPhone } from '@/lib/phone';
 import { formatWhen, readTrip, tripQuery } from '@/lib/trip';
 
 export const metadata: Metadata = { title: 'Review your booking' };
@@ -76,7 +77,8 @@ export default async function Book({ searchParams }: PageProps<'/book'>) {
   }
 
   return (
-    <SimplePage title="Review your booking" back={back} bar>
+    <SimplePage title="Review your booking" back={back}>
+      <CarPhoto photo={car.photos[0]} />
       <Rows rows={[
         ['Car', `${car.make} ${car.model}`],
         ['Pickup', formatWhen(trip.pickup)],
@@ -87,7 +89,7 @@ export default async function Book({ searchParams }: PageProps<'/book'>) {
       <Panel>
         <p className="text-lg font-semibold">You pay nothing now. When you collect the car, you will show your driver&apos;s licence, sign the rental documents, and then pay.</p>
         <p>We will call you to check your details and agree a pickup place before we confirm your booking. We will send updates by {contact[profile.contact_method]}.</p>
-        <p>Your phone number: <strong>{profile.phone}</strong>. <Link href={`/account?next=${encodeURIComponent(here)}`} className={textLink}>Change how we contact you</Link></p>
+        <p>Your phone number: <strong className="whitespace-nowrap">{showPhone(profile.phone)}</strong>. <Link href={`/account?next=${encodeURIComponent(here)}`} className={textLink}>Change how we contact you</Link></p>
       </Panel>
       <ActionForm action={requestBooking} button="Send request" beside={
         <p><span className="block text-[21px] font-semibold leading-tight">{formatMoney(car.rental_total_pesewas)}</span>

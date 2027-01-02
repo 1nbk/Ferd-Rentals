@@ -20,6 +20,7 @@
     "messages": "node scripts/show-messages.mjs",
     "messages:check": "node scripts/check-messages.mjs",
     "pictures": "node scripts/update-pictures.mjs",
+    "setup:admin": "node scripts/create-admin.mjs",
     "setup:superadmin": "node scripts/create-superadmin.mjs"
   },
   "devDependencies": {

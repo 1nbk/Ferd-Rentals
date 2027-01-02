@@ -33,7 +33,7 @@ We will call you to check your details and agree a pickup place. Your booking is
   pickup_reminder: (d) => ['You collect your car tomorrow', `You collect your car tomorrow.\n\n${plan(d)}`],
   return_reminder: (d) => ['Your car is due back soon', `Please bring the car back on time.\n\nCar: ${d.car}\nReturn: ${when(d.return_at)}\nReturn place: ${d.return_place ?? d.pickup_place}`],
   completed: (d) => ['Thank you for renting with us', `The car is back and your rental is complete.\n\nCar: ${d.car}${
-    d.to_pay_pesewas > 0 ? `\nStill to pay: ${formatMoney(d.to_pay_pesewas)}` : ''}\n\nThank you for renting with Ferds Rentals.`],
+    d.to_pay_pesewas > 0 ? `\nStill to pay: ${formatMoney(d.to_pay_pesewas)}` : ''}\n\nThank you for renting with FerdsRental.`],
 };
 
 const cedis = (d: MessageDetails) => formatMoney(d.to_pay_pesewas).replace('GH\u20b5', 'GHS ');
@@ -50,8 +50,8 @@ const texts: Record<MessageEvent, (d: MessageDetails) => string> = {
 };
 
 export function writeMessage(event: MessageEvent, channel: 'email' | 'sms' | 'whatsapp', d: MessageDetails): { subject?: string; text: string } {
-  if (channel === 'sms') return { text: `Ferds Rentals ${d.reference}: ${texts[event](d)}` };
+  if (channel === 'sms') return { text: `FerdsRental ${d.reference}: ${texts[event](d)}` };
   const [subject, body] = emails[event](d);
-  const text = `Hello ${d.name},\n\n${body}\n\nBooking reference: ${d.reference}\nFerds Rentals`;
+  const text = `Hello ${d.name},\n\n${body}\n\nBooking reference: ${d.reference}\nFerdsRental`;
   return channel === 'email' ? { subject: `${subject} (${d.reference})`, text } : { text };
 }

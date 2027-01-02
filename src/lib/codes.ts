@@ -40,7 +40,7 @@ export async function sendSignUpCode(admin: SupabaseClient, sendEmail: Send, sig
   const { email, password } = signUp;
   await clear(admin, 'code-signup', email);
   if ((await accountState(admin, email))?.verified) {
-    await sendEmail({ id: randomUUID(), to: email, subject: 'You already have a Ferds Rentals account',
+    await sendEmail({ id: randomUUID(), to: email, subject: 'You already have a FerdsRental account',
       text: `This email address already has an account. Sign in, or choose "Forgot your password?" on the sign-in page.
 
 If this wasn't you, ignore this email.` });
@@ -57,7 +57,7 @@ If this wasn't you, ignore this email.` });
 async function sendFreshCode(admin: SupabaseClient, sendEmail: Send,
   link: Parameters<SupabaseClient['auth']['admin']['generateLink']>[0]): Promise<void> {
   const { properties } = await must(admin.auth.admin.generateLink(link));
-  await sendEmail({ id: randomUUID(), to: link.email, subject: link.type === 'recovery' ? 'Your Ferds Rentals password reset code' : 'Your Ferds Rentals sign-up code',
+  await sendEmail({ id: randomUUID(), to: link.email, subject: link.type === 'recovery' ? 'Your FerdsRental password reset code' : 'Your FerdsRental sign-up code',
     text: codeText(properties!.email_otp) });
 }
 
@@ -84,13 +84,19 @@ export async function sendResetCode(admin: SupabaseClient, sendEmail: Send, emai
   await clear(admin, 'code-recovery', email);
   if (!account) return;
   if (account.verified) return sendFreshCode(admin, sendEmail, { type: 'recovery', email });
-  await sendEmail({ id: randomUUID(), to: email, subject: 'Finish signing up to Ferds Rentals',
+  await sendEmail({ id: randomUUID(), to: email, subject: 'Finish signing up to FerdsRental',
     text: `This email address hasn't finished signing up yet. Please sign up again.
 
 If this wasn't you, ignore this email.` });
 }
 
-export type CodeResult = 'ok' | 'wrong' | 'too_many' | 'start_again';
+export type CodeResult = 'ok' | 'wrong' | 'too_many' | 'start_again' | 'busy';
+/** Supabase limits code checks from one internet address, and the website makes them all from its own. */
+function refusal(error: { status?: number; message: string } | null): CodeResult {
+  if (error?.status === 429) return 'busy';
+  if (error && (!error.status || error.status >= 500)) throw error;
+  return 'wrong';
+}
 const isCode = (code: string) => /^\d{6,10}$/.test(code);
 const mayTry = async (admin: SupabaseClient, kind: 'signup' | 'recovery', email: string) => (await take(admin, `code-${kind}`, email, 5, 3600)) === 0;
 /** An expired code is swapped for one that can't be right, so the check takes as long and says the same for every address. */
@@ -108,7 +114,7 @@ export async function finishSignUp(admin: SupabaseClient, client: SupabaseClient
   if (!await mayTry(admin, 'signup', email)) return 'too_many';
   if (!isCode(code)) return 'wrong';
   const { data, error } = await client.auth.verifyOtp({ email, token: await tokenToCheck(admin, 'signup', email, code), type: 'signup' });
-  if (error || !data.user) return 'wrong';
+  if (error || !data.user) return refusal(error);
   if (data.user.user_metadata.sign_up_id !== signUpId) {
     await must(admin.auth.admin.updateUserById(data.user.id, { password: randomBytes(24).toString('base64url') }));
     await client.auth.signOut();
@@ -123,7 +129,7 @@ export async function finishReset(admin: SupabaseClient, client: SupabaseClient,
   if (!await mayTry(admin, 'recovery', email)) return 'too_many';
   if (!isCode(code)) return 'wrong';
   const { data, error } = await client.auth.verifyOtp({ email, token: await tokenToCheck(admin, 'recovery', email, code), type: 'recovery' });
-  if (error || !data.user) return 'wrong';
+  if (error || !data.user) return refusal(error);
   // Not with the secret key: that would sign this person out as well.
   const changed = await client.auth.updateUser({ password });
   if (changed.error && changed.error.code !== 'same_password') throw changed.error;

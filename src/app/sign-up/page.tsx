@@ -15,7 +15,7 @@ export default async function SignUp({ searchParams }: PageProps<'/sign-up'>) {
   if (await currentProfile()) redirect(next);
   const signIn = `/sign-in?next=${encodeURIComponent(next)}`;
   return (
-    <SimplePage title="Create an account" back={{ href: signIn, label: 'Back to sign in' }} bar>
+    <SimplePage title="Create an account" back={{ href: signIn, label: 'Back to sign in' }}>
       <p className="px-2">Already have an account? <Link href={signIn} className={textLink}>Sign in</Link></p>
       <ActionForm action={signUp} button="Continue">
         <Keep values={{ next }} />

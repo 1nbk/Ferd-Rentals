@@ -6,14 +6,15 @@ import { days } from '@/components/car-list';
 import { ActionForm, Choices, Field, Pick } from '@/components/form';
 import { Message } from '@/components/message';
 import { Panel, Rows, textLink } from '@/components/simple-page';
-import { carName, ContactButtons, FailedMessage, Fold, Section, smallButton, StaffPage, WhatsAppTask } from '@/components/staff';
+import { carName, ContactButtons, FailedMessage, Fold, Section, smallButton, StaffPage, Status, WhatsAppTask } from '@/components/staff';
 import { MoneyLists, PaymentForm, PrivatePhotos } from '@/components/staff-rental';
 import { Keep } from '@/components/trip-form';
 import { loadSettings } from '@/lib/cars';
 import { formatMoney } from '@/lib/money';
+import { showPhone } from '@/lib/phone';
 import { fuelText, mileageText } from '@/lib/rental';
 import { loadHistory, loadMoney, loadRental, loadStaffBooking, requireStaff, type StaffMessage } from '@/lib/staff';
-import { channelText, eventText, staffStatus, tripFields, when } from '@/lib/staff-text';
+import { channelText, eventText, tripFields, when } from '@/lib/staff-text';
 import { clock, halfHours } from '@/lib/trip';
 
 export const metadata: Metadata = { title: 'Booking' };
@@ -49,11 +50,14 @@ export default async function BookingPage({ params }: PageProps<'/staff/bookings
   const reason = <Field name="reason" label="Reason" hint="The customer will see this." maxLength={300} required />;
 
   return (
-    <StaffPage title={booking.reference} back={{ href: '/staff/bookings', label: 'Back to bookings' }}>
-      <Message title={staffStatus[status]}>
+    <StaffPage title={booking.customer_name} tab="Bookings" wide back={{ href: '/staff/bookings', label: 'Back to bookings' }}>
+      {/* On laptops: what to do on the left, the details on the right. On phones the details come after the next step. */}
+      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:space-y-0">
+      <div className="space-y-4">
+      <Message title={<span className="flex flex-wrap items-center justify-between gap-2"><Status booking={booking} /><span className="text-base font-normal text-soft">{booking.reference}</span></span>}>
         {pending && <p>{reached ? 'You reached the customer, so you can confirm it.' : 'Call the customer and save the call. Then you can confirm.'} It expires {when(booking.expires_at!)}.</p>}
         {missed && <p>The pickup time has passed.</p>}
-        {active && booking.return_at < new Date().toISOString() && <p>Late.{money.next_booking_affected && ' This affects the next booking for this car.'}</p>}
+        {active && booking.return_at < new Date().toISOString() && <p>It was due back {when(booking.return_at)}.{money.next_booking_affected && ' This affects the next booking for this car.'}</p>}
         {record?.gap_was_shortened && <p>It came back late, so there is less time than usual before this car&apos;s next booking.</p>}
         {booking.closed_reason && <p>{booking.closed_reason}</p>}
       </Message>
@@ -63,14 +67,30 @@ export default async function BookingPage({ params }: PageProps<'/staff/bookings
       {status === 'confirmed' && <Link href={`/staff/bookings/${id}/handover`} className="pill w-full">Hand over the car</Link>}
       {active && <Link href={`/staff/bookings/${id}/return`} className="pill w-full">Record the return</Link>}
 
+      <ContactButtons booking={booking} />
+      {open && (
+        <Fold key={calls.length} title="Save a call" open={pending && !reached}>
+          <ActionForm action={logCall} button="Save call" bar={false}>
+            <Keep values={{ booking: id }} />
+            <Panel>
+              <Choices name="channel" label="How did you call?" value="phone" options={[['phone', 'Phone'], ['whatsapp', 'WhatsApp']]} />
+              <Choices name="reached" label="Did you speak to the customer?" options={[['yes', 'Yes'], ['no', 'No']]} />
+              <Field name="notes" label="Notes (optional)" hint="Only staff see these." maxLength={1000} />
+            </Panel>
+          </ActionForm>
+        </Fold>
+      )}
+      {tasks.length > 0 && <Section title="WhatsApp messages to send">{tasks.map((message) => <WhatsAppTask key={message.id} message={message} />)}</Section>}
+      {failed.length > 0 && <Section title="Failed messages">{failed.map((message) => <FailedMessage key={message.id} message={message} />)}</Section>}
+      </div>
+
+      <div className="space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
       <Rows rows={[
-        ['Customer', booking.customer_name],
-        ['Phone', booking.customer_phone],
-        ...row('WhatsApp', booking.customer_whatsapp),
+        ['Phone', showPhone(booking.customer_phone)],
+        ...row('WhatsApp', booking.customer_whatsapp && showPhone(booking.customer_whatsapp)),
         ...row('Email', booking.customer_email),
         ['Send updates by', channelText[booking.contact_method]],
       ]} />
-      <ContactButtons booking={booking} />
       {booking.customer_id && <Link href={`/staff/customers/${booking.customer_id}`} prefetch={false} className={`${textLink} px-2`}>See this customer</Link>}
 
       <Rows rows={[
@@ -94,11 +114,13 @@ export default async function BookingPage({ params }: PageProps<'/staff/bookings
         ['Booked', `${when(booking.created_at)}, ${booking.source === 'online' ? 'online' : 'by staff'}`],
         ...row('Staff notes', notes),
       ]} />
+      <MoneyLists payments={payments} refunds={refunds} charges={charges} />
+      {me.role === 'superadmin' && payments.length > 0 && <Link href={`/staff/bookings/${id}/money`} className={`${smallButton} w-full`}>Refunds and corrections</Link>}
+      {photos.length > 0 && <Fold title={`Photos (${photos.length})`}><PrivatePhotos photos={photos} /></Fold>}
+      </div>
 
+      <div className="space-y-4 lg:pt-4">
       {status === 'confirmed' && <Link href={`/staff/bookings/${id}/edit`} className={`${smallButton} w-full`}>Change times or place</Link>}
-
-      {tasks.length > 0 && <Section title="WhatsApp messages to send">{tasks.map((message) => <WhatsAppTask key={message.id} message={message} />)}</Section>}
-      {failed.length > 0 && <Section title="Failed messages">{failed.map((message) => <FailedMessage key={message.id} message={message} />)}</Section>}
 
       {rented && money.balance_pesewas > 0 && <Fold key={payments.length} title="Record a payment"><PaymentForm booking={id} balance={money.balance_pesewas} /></Fold>}
       {active && (
@@ -121,22 +143,6 @@ export default async function BookingPage({ params }: PageProps<'/staff/bookings
               <Choices name="kind" label="What is it for?" options={[['damage', 'Damage'], ['late', 'Late return'], ['other', 'Something else']]} />
               <Field name="amount" label="Amount in GH₵" inputMode="decimal" autoComplete="off" maxLength={14} required />
               <Field name="note" label="Note" hint="Needed for something else." maxLength={300} />
-            </Panel>
-          </ActionForm>
-        </Fold>
-      )}
-      <MoneyLists payments={payments} refunds={refunds} charges={charges} />
-      {me.role === 'superadmin' && payments.length > 0 && <Link href={`/staff/bookings/${id}/money`} className={`${smallButton} w-full`}>Refunds and corrections</Link>}
-      {photos.length > 0 && <Fold title={`Photos (${photos.length})`}><PrivatePhotos photos={photos} /></Fold>}
-
-      {open && (
-        <Fold key={calls.length} title="Save a call" open={pending && !reached}>
-          <ActionForm action={logCall} button="Save call" bar={false}>
-            <Keep values={{ booking: id }} />
-            <Panel>
-              <Choices name="channel" label="How did you call?" value="phone" options={[['phone', 'Phone'], ['whatsapp', 'WhatsApp']]} />
-              <Choices name="reached" label="Did you speak to the customer?" options={[['yes', 'Yes'], ['no', 'No']]} />
-              <Field name="notes" label="Notes (optional)" hint="Only staff see these." maxLength={1000} />
             </Panel>
           </ActionForm>
         </Fold>
@@ -180,6 +186,8 @@ export default async function BookingPage({ params }: PageProps<'/staff/bookings
           ))}
         </ul>
       </Section>
+      </div>
+      </div>
     </StaffPage>
   );
 }
