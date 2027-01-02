@@ -17,7 +17,7 @@ async function shrink(file: File, longest: number): Promise<Blob> {
   image.close();
   for (const quality of [0.88, 0.75, 0.6]) {
     const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', quality));
-    if (blob && blob.size < 4_500_000) return blob;
+    if (blob && blob.size < 4_000_000) return blob; // Vercel refuses more than 4.5 MB.
   }
   throw new Error('Still too large');
 }

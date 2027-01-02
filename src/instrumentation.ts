@@ -1,6 +1,6 @@
-/** While the website runs, look for due messages every minute. */
+/** While the website runs, look for due messages every minute. Vercel stops between visits, so there api/messages does it. */
 export async function register() {
-  if (process.env.NEXT_RUNTIME !== 'nodejs' || process.env.NEXT_PHASE === 'phase-production-build') return;
+  if (process.env.NEXT_RUNTIME !== 'nodejs' || process.env.NEXT_PHASE === 'phase-production-build' || process.env.VERCEL) return;
   const [{ createAdminClient }, { messageRound }, { senders }] = await Promise.all([
     import('./lib/supabase/admin'), import('./lib/messages/run'), import('./lib/messages/send')]);
   let busy = false;
